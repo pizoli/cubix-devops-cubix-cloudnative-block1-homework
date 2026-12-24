@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
     name: Maven Build
@@ -29,3 +33,32 @@ jobs:
         with:
           name: application-jar
           path: target/*.jar
+
+  docker:
+    name: Docker Build and Push
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download JAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-jar
+          path: docker-build
+
+      - name: Prepare Docker build context
+        run: |
+          cp Dockerfile docker-build/
+          ls -la docker-build/
+
+      - name: Login to GitHub Container Registry
+        run: echo "${{ github.token }}" | docker login ghcr.io -u pizoli --password-stdin
+
+      - name: Build Docker image
+        run: docker build docker-build -t ghcr.io/pizoli/cubix/1/homework/app:springboot
+
+      - name: Push Docker image
+        run: docker push ghcr.io/pizoli/cubix/1/homework/app:springboot
