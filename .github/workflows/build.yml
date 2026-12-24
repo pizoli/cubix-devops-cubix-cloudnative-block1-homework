@@ -62,3 +62,18 @@ jobs:
 
       - name: Push Docker image
         run: docker push ghcr.io/pizoli/cubix/1/homework/app:springboot
+
+  verify:
+    name: Verify Docker Image
+    runs-on: ubuntu-latest
+    needs: docker
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to GitHub Container Registry
+        run: echo "${{ github.token }}" | docker login ghcr.io -u pizoli --password-stdin
+
+      - name: Verify Docker image
+        run: sh ./verify-image.sh
